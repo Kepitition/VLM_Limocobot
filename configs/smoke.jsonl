@@ -1,0 +1,3 @@
+{"item_id": "smoke_018_q01", "image": "img_018.jpg", "instruction": "Draw a bounding box around the black bag on the floor.", "category": "appearance", "target_object_id": "img_018_black_bag"}
+{"item_id": "smoke_018_q02", "image": "img_018.jpg", "instruction": "Draw a bounding box around the clock.", "category": "direct", "target_object_id": "img_018_clock"}
+{"item_id": "smoke_018_q03", "image": "img_018.jpg", "instruction": "Draw a bounding box around the blue ball.", "category": "absent", "target_object_id": null}

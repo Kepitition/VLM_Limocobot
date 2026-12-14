@@ -1,0 +1,5 @@
+{
+  "circle": ["circle", "circles", "circle around", "go around", "drive around", "loop around", "orbit"],
+  "star": ["star", "star shape", "star pattern"],
+  "snake": ["snake", "snake pattern", "zigzag", "zig-zag", "zig zag", "slalom", "weave"]
+}

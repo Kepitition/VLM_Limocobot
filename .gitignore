@@ -1,0 +1,9 @@
+runs/
+hf_cache/
+__pycache__/
+*.pyc
+.gpu.lock
+.pytest_cache/
+reports/**/overlays/
+data/bags_v2/depth/
+.pylib/

@@ -1,0 +1,39 @@
+{"item_id": "img_005_q01", "image": "img_005.jpg", "instruction": "Draw a bounding box around the phone.", "category": "direct", "target_object_id": "img_005_phone"}
+{"item_id": "img_005_q02", "image": "img_005.jpg", "instruction": "Draw a bounding box around the trash bin.", "category": "direct", "target_object_id": "img_005_trash_bin"}
+{"item_id": "img_005_q03", "image": "img_005.jpg", "instruction": "Draw a bounding box around the long black bag lying on the floor.", "category": "appearance", "target_object_id": "img_005_black_bag"}
+{"item_id": "img_005_q04", "image": "img_005.jpg", "instruction": "Draw a bounding box around the chair next to the glass door.", "category": "spatial", "target_object_id": "img_005_sled_chair"}
+{"item_id": "img_005_q05", "image": "img_005.jpg", "instruction": "Draw a bounding box around the office chair with wheels.", "category": "similar", "target_object_id": "img_005_office_chair"}
+{"item_id": "img_005_q06", "image": "img_005.jpg", "instruction": "Mark the mobile phone on the ground with a box.", "category": "paraphrase", "target_object_id": "img_005_phone"}
+{"item_id": "img_005_q07", "image": "img_005.jpg", "instruction": "Draw a bounding box around the blue ball.", "category": "absent", "target_object_id": null}
+{"item_id": "img_005_q08", "image": "img_005.jpg", "instruction": "Draw a bounding box around the potted plant.", "category": "absent", "target_object_id": null}
+{"item_id": "img_010_q01", "image": "img_010.jpg", "instruction": "Draw a bounding box around the cart.", "category": "direct", "target_object_id": "img_010_cart"}
+{"item_id": "img_010_q02", "image": "img_010.jpg", "instruction": "Draw a bounding box around the chair.", "category": "direct", "target_object_id": "img_010_chair"}
+{"item_id": "img_010_q03", "image": "img_010.jpg", "instruction": "Draw a bounding box around the black phone lying on the floor.", "category": "appearance", "target_object_id": "img_010_phone"}
+{"item_id": "img_010_q04", "image": "img_010.jpg", "instruction": "Draw a bounding box around the bottle standing in front of the cart.", "category": "spatial", "target_object_id": "img_010_bottle"}
+{"item_id": "img_010_q05", "image": "img_010.jpg", "instruction": "Draw a bounding box around the lower cardboard box on the cart.", "category": "similar", "target_object_id": "img_010_box_lower"}
+{"item_id": "img_010_q06", "image": "img_010.jpg", "instruction": "Locate the plastic water bottle and put a box around it.", "category": "paraphrase", "target_object_id": "img_010_bottle"}
+{"item_id": "img_010_q07", "image": "img_010.jpg", "instruction": "Draw a bounding box around the black backpack on the floor.", "category": "absent", "target_object_id": null}
+{"item_id": "img_010_q08", "image": "img_010.jpg", "instruction": "Draw a bounding box around the yellow traffic cone.", "category": "absent", "target_object_id": null}
+{"item_id": "img_014_q01", "image": "img_014.jpg", "instruction": "Draw a bounding box around the phone.", "category": "direct", "target_object_id": "img_014_phone"}
+{"item_id": "img_014_q02", "image": "img_014.jpg", "instruction": "Draw a bounding box around the bottle.", "category": "direct", "target_object_id": "img_014_bottle"}
+{"item_id": "img_014_q03", "image": "img_014.jpg", "instruction": "Draw a bounding box around the black zipped bag on the floor.", "category": "appearance", "target_object_id": "img_014_black_bag"}
+{"item_id": "img_014_q04", "image": "img_014.jpg", "instruction": "Draw a bounding box around the trash bin next to the desk.", "category": "spatial", "target_object_id": "img_014_trash_bin"}
+{"item_id": "img_014_q05", "image": "img_014.jpg", "instruction": "Draw a bounding box around the chair with thin metal legs.", "category": "similar", "target_object_id": "img_014_sled_chair"}
+{"item_id": "img_014_q06", "image": "img_014.jpg", "instruction": "Find the garbage can and mark it with a box.", "category": "paraphrase", "target_object_id": "img_014_trash_bin"}
+{"item_id": "img_014_q07", "image": "img_014.jpg", "instruction": "Draw a bounding box around the blue ball.", "category": "absent", "target_object_id": null}
+{"item_id": "img_014_q08", "image": "img_014.jpg", "instruction": "Draw a bounding box around the white sneaker.", "category": "absent", "target_object_id": null}
+{"item_id": "img_018_q01", "image": "img_018.jpg", "instruction": "Draw a bounding box around the bag.", "category": "direct", "target_object_id": "img_018_black_bag"}
+{"item_id": "img_018_q02", "image": "img_018.jpg", "instruction": "Draw a bounding box around the clock.", "category": "direct", "target_object_id": "img_018_clock"}
+{"item_id": "img_018_q03", "image": "img_018.jpg", "instruction": "Draw a bounding box around the white stepladder.", "category": "appearance", "target_object_id": "img_018_ladder"}
+{"item_id": "img_018_q04", "image": "img_018.jpg", "instruction": "Draw a bounding box around the trash bin next to the glass door.", "category": "spatial", "target_object_id": "img_018_trash_bin"}
+{"item_id": "img_018_q05", "image": "img_018.jpg", "instruction": "Draw a bounding box around the office chair on wheels.", "category": "similar", "target_object_id": "img_018_office_chair"}
+{"item_id": "img_018_q06", "image": "img_018.jpg", "instruction": "Put a box around the round clock.", "category": "paraphrase", "target_object_id": "img_018_clock"}
+{"item_id": "img_018_q07", "image": "img_018.jpg", "instruction": "Draw a bounding box around the phone.", "category": "absent", "target_object_id": null}
+{"item_id": "img_018_q08", "image": "img_018.jpg", "instruction": "Draw a bounding box around the blue ball.", "category": "absent", "target_object_id": null}
+{"item_id": "img_025_q01", "image": "img_025.jpg", "instruction": "Draw a bounding box around the bottle.", "category": "direct", "target_object_id": "img_025_bottle"}
+{"item_id": "img_025_q02", "image": "img_025.jpg", "instruction": "Draw a bounding box around the cart.", "category": "direct", "target_object_id": "img_025_cart"}
+{"item_id": "img_025_q03", "image": "img_025.jpg", "instruction": "Draw a bounding box around the clear plastic bottle with the green cap.", "category": "appearance", "target_object_id": "img_025_bottle"}
+{"item_id": "img_025_q05", "image": "img_025.jpg", "instruction": "Draw a bounding box around the upper cardboard box on the cart.", "category": "similar", "target_object_id": "img_025_box_upper"}
+{"item_id": "img_025_q06", "image": "img_025.jpg", "instruction": "Mark the water bottle with a box.", "category": "paraphrase", "target_object_id": "img_025_bottle"}
+{"item_id": "img_025_q07", "image": "img_025.jpg", "instruction": "Draw a bounding box around the phone.", "category": "absent", "target_object_id": null}
+{"item_id": "img_025_q08", "image": "img_025.jpg", "instruction": "Draw a bounding box around the potted plant.", "category": "absent", "target_object_id": null}

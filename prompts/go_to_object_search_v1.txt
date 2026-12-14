@@ -1,0 +1,8 @@
+{instruction}
+
+The image comes from the front camera of a small robot that drives on the floor. Find the object the robot should go to. Only answer "found" if you are sure that an object in the image is the object named in the instruction, including its colour and position if they are given. A similar-looking object is not enough. If the object is not in the image, or you are not sure, the answer is "not found": the robot will then turn on the spot and look again, so a wrong "found" is worse than "not found".
+
+Reply with only one JSON object and no other text:
+- if the object is in the image: {"found": true, "point_2d": [x, y], "bbox_2d": [x1, y1, x2, y2], "label": "<short name of the object>"}
+- if it is not in the image: {"found": false, "point_2d": null, "bbox_2d": null, "label": null}
+"point_2d" is a point on the object itself.

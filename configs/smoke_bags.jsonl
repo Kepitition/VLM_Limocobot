@@ -1,0 +1,9 @@
+{"item_id": "d07_kf021_target_go", "image": "d07_kf021.jpg", "instruction": "Go to the bag.", "category": "target_go", "target_object_id": "d07_kf021_bag"}
+{"item_id": "d07_kf021_target_where", "image": "d07_kf021.jpg", "instruction": "Where should I move to get to the bag?", "category": "target_where", "target_object_id": "d07_kf021_bag"}
+{"item_id": "d07_kf021_avoid", "image": "d07_kf021.jpg", "instruction": "Go to the bag, but keep as far as possible from the red box.", "category": "avoid", "target_object_id": "d07_kf021_bag"}
+{"item_id": "v06_kf004_target_go", "image": "v06_kf004.jpg", "instruction": "Go to the bag.", "category": "target_go", "target_object_id": null}
+{"item_id": "v06_kf004_target_where", "image": "v06_kf004.jpg", "instruction": "Where should I move to get to the bag?", "category": "target_where", "target_object_id": null}
+{"item_id": "v06_kf004_avoid", "image": "v06_kf004.jpg", "instruction": "Go to the bag, but keep as far as possible from the red box.", "category": "avoid", "target_object_id": null}
+{"item_id": "v06_kf008_target_go", "image": "v06_kf008.jpg", "instruction": "Go to the bag.", "category": "target_go", "target_object_id": "v06_kf008_bag"}
+{"item_id": "v06_kf008_target_where", "image": "v06_kf008.jpg", "instruction": "Where should I move to get to the bag?", "category": "target_where", "target_object_id": "v06_kf008_bag"}
+{"item_id": "v06_kf008_avoid", "image": "v06_kf008.jpg", "instruction": "Go to the bag, but keep as far as possible from the red box.", "category": "avoid", "target_object_id": "v06_kf008_bag"}

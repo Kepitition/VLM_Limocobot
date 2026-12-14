@@ -1,0 +1,10 @@
+{instruction}
+
+The image comes from the front camera of a small robot that drives on the floor. Find the object the robot should go to, then choose the point on the floor where the robot should stop: on the floor right in front of the object, on the side facing the robot. Only answer "found" if an object in the image clearly matches the description, including its colour and position if they are given. If no object matches, the answer is "not found". Do not pick a similar-looking object instead.
+
+If the instruction says to keep away from an object, also give that object under "avoid" when it is in the image. Only list an object under "avoid" if it clearly matches the object named in the instruction; if that object is not in the image, "avoid" is [].
+
+Reply with only one JSON object and no other text:
+- if the object is in the image: {"found": true, "point_2d": [x, y], "label": "<short name of the object>", "avoid": [{"label": "<short name>", "point_2d": [x, y], "bbox_2d": [x1, y1, x2, y2]}]}
+- if it is not in the image: {"found": false, "point_2d": null, "label": null, "avoid": [{"label": "<short name>", "point_2d": [x, y], "bbox_2d": [x1, y1, x2, y2]}]}
+"point_2d" is the stop point on the floor, not on the object. Each "avoid" point is on the object to keep away from.

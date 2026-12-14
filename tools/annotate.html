@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vla_lab: box annotation</title>
+<!--
+  Correct-answer boxes for the still-image pilot.
+  Open this file straight from disk (double-click / file://). No server, no libraries.
+  Data comes from annotate_data.js (regenerate it: python tools/make_annotate_data.py).
+  Images are read from ANNOT.images_base (default ../data/images/).
+  Export downloads objects.json; save it over data/objects.json, then run
+  python data/validate.py and python tools/contact_sheet.py.
+-->
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 12px; color: #222; background: #f4f4f4; }
+  header { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+  header .name { font-weight: 600; min-width: 170px; }
+  button { font: inherit; padding: 4px 10px; cursor: pointer; }
+  #export { font-weight: 600; }
+  #status { color: #555; }
+  #status.dirty { color: #b00; font-weight: 600; }
+  main { display: flex; gap: 16px; align-items: flex-start; }
+  canvas { width: 640px; height: 480px; flex: none; background: #000; cursor: crosshair; box-shadow: 0 0 0 1px #999; }
+  aside { min-width: 300px; max-width: 520px; }
+  h3 { margin: 4px 0 6px; font-size: 14px; }
+  ul#objlist { list-style: none; padding: 0; margin: 0 0 12px; }
+  ul#objlist li { padding: 4px 6px; margin-bottom: 3px; border-left: 6px solid #999; background: #fff; cursor: pointer; }
+  ul#objlist li.sel { outline: 2px solid #222; }
+  ul#objlist li .id { font-family: ui-monospace, Consolas, monospace; font-weight: 600; }
+  ul#objlist li .box { font-family: ui-monospace, Consolas, monospace; color: #666; float: right; margin-left: 8px; }
+  ul#objlist li .label { display: block; color: #555; font-size: 12px; }
+  ol#items { margin: 0 0 12px; padding-left: 22px; font-size: 13px; }
+  ol#items .tgt { font-family: ui-monospace, Consolas, monospace; color: #666; }
+  .help { font-size: 12px; color: #666; }
+  #error { color: #b00; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <button id="prev" title="Previous image (←)">◀ Prev</button>
+  <span class="name"><span id="imgname"></span> <span id="imgpos"></span></span>
+  <button id="next" title="Next image (→)">Next ▶</button>
+  <button id="export" title="Download objects.json">Export objects.json</button>
+  <span id="status"></span>
+  <span id="error"></span>
+</header>
+<main>
+  <canvas id="cv" width="640" height="480"></canvas>
+  <aside>
+    <h3>Objects in this image <span class="help">(click one, then drag on the image)</span></h3>
+    <ul id="objlist"></ul>
+    <h3>Instructions for this image</h3>
+    <ol id="items"></ol>
+    <p class="help">
+      Select an object (click it here, click inside its box, or press 1–9), then drag on the image to
+      redraw its box. Esc cancels a drag. ← / → change image. When all boxes are right, press
+      <b>Export objects.json</b> and save the file over the objects.json it came from (<code>data/objects.json</code>, or <code>data/bags_v2/objects.json</code> for the bag recordings).
+    </p>
+  </aside>
+</main>
+<pre id="selftest-out" hidden></pre>
+
+<script src="annotate_data.js"></script>
+
+<script id="annot-core">
+// Pure logic, no DOM: tested by tests/test_annotate_html.js.
+(function (root) {
+  "use strict";
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  // Two drag corners (image pixels, any order, possibly outside) -> [x1, y1, x2, y2] integers inside
+  // the w x h image, or null when the drag is under 2 px in either direction (a click, not a box).
+  function dragToBox(ax, ay, bx, by, w, h) {
+    const xs = [Math.round(clamp(ax, 0, w)), Math.round(clamp(bx, 0, w))].sort((a, b) => a - b);
+    const ys = [Math.round(clamp(ay, 0, h)), Math.round(clamp(by, 0, h))].sort((a, b) => a - b);
+    if (xs[1] - xs[0] < 2 || ys[1] - ys[0] < 2) return null;
+    return [xs[0], ys[0], xs[1], ys[1]];
+  }
+
+  // Mouse position (client px) -> image px, whatever size the canvas is displayed at.
+  function toImagePoint(clientX, clientY, rect, w, h) {
+    return [(clientX - rect.left) * w / rect.width, (clientY - rect.top) * h / rect.height];
+  }
+
+  function setBox(objects, image, objectId, box) {
+    const out = JSON.parse(JSON.stringify(objects));
+    const obj = (out.images[image] || []).find((o) => o.object_id === objectId);
+    if (!obj) throw new Error("no object " + objectId + " on " + image);
+    obj.bbox_px = box.slice();
+    return out;
+  }
+
+  // JSON text the way Python's json.dumps writes it by default (", " and ": ", non-ASCII as \\uXXXX),
+  // so an export can be diffed against data/objects.json line by line.
+  function pyJson(v) {
+    if (Array.isArray(v)) return "[" + v.map(pyJson).join(", ") + "]";
+    if (v !== null && typeof v === "object") {
+      return "{" + Object.keys(v).map((k) => pyJson(k) + ": " + pyJson(v[k])).join(", ") + "}";
+    }
+    if (typeof v === "string") {
+      return JSON.stringify(v).replace(/[\u0080-￿]/g,
+        (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+    }
+    return JSON.stringify(v);
+  }
+
+  // objects.json in the D1 layout: one object per line.
+  function formatObjects(objects) {
+    const lines = ["{", '  "schema": ' + pyJson(objects.schema) + ",",
+      '  "image_size": ' + pyJson(objects.image_size) + ",", '  "images": {'];
+    const names = Object.keys(objects.images);
+    names.forEach((name, i) => {
+      const list = objects.images[name];
+      lines.push("    " + pyJson(name) + ": [");
+      list.forEach((o, j) => lines.push("      " + pyJson(o) + (j < list.length - 1 ? "," : "")));
+      lines.push("    ]" + (i < names.length - 1 ? "," : ""));
+    });
+    lines.push("  }", "}");
+    return lines.join("\n") + "\n";
+  }
+
+  // Where the page finds an image: ANNOT.images_base (set by make_annotate_data.py), else the v1 folder.
+  function imageUrl(annot, name) {
+    return ((annot && annot.images_base) || "../data/images/") + name;
+  }
+
+  root.AnnotCore = { dragToBox, toImagePoint, setBox, formatObjects, pyJson, imageUrl };
+})(window);
+</script>
+
+<script>
+// UI: one image at a time, select an object, drag to set its box, export.
+(function () {
+  "use strict";
+  const core = window.AnnotCore;
+  const $ = (id) => document.getElementById(id);
+  const COLORS = ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#42d4f4",
+                  "#f032e6", "#9a9a00", "#000075", "#800000"];
+
+  if (!window.ANNOT) {
+    $("error").textContent = "annotate_data.js is missing: run python tools/make_annotate_data.py";
+    return;
+  }
+  const W = window.ANNOT.objects.image_size[0], H = window.ANNOT.objects.image_size[1];
+  let objects = JSON.parse(JSON.stringify(window.ANNOT.objects));
+  const manifest = window.ANNOT.manifest;
+  const imageNames = Object.keys(objects.images);
+  const imgCache = {};
+  let cur = 0, selected = null, drag = null, changed = new Set();
+
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  cv.width = W; cv.height = H;
+
+  function objs() { return objects.images[imageNames[cur]]; }
+
+  function loadImage(name) {
+    if (!imgCache[name]) {
+      const img = new Image();
+      img.onload = draw;
+      const url = core.imageUrl(window.ANNOT, name);
+      img.onerror = () => { $("error").textContent = "cannot load " + url +
+        " (open annotate.html from the repo's tools/ folder)"; };
+      img.src = url;
+      imgCache[name] = img;
+    }
+    return imgCache[name];
+  }
+
+  function drawBox(box, color, width, text) {
+    const [x1, y1, x2, y2] = box;
+    ctx.lineWidth = width; ctx.strokeStyle = color;
+    ctx.strokeRect(x1 + width / 2, y1 + width / 2, x2 - x1 - width, y2 - y1 - width);
+    if (text) {
+      ctx.font = "12px system-ui, sans-serif";
+      const tw = ctx.measureText(text).width + 6, ty = y1 >= 16 ? y1 - 16 : y1;
+      ctx.fillStyle = color; ctx.fillRect(x1, ty, tw, 16);
+      ctx.fillStyle = "#fff"; ctx.fillText(text, x1 + 3, ty + 12);
+    }
+  }
+
+  function draw() {
+    const img = loadImage(imageNames[cur]);
+    ctx.clearRect(0, 0, W, H);
+    if (img.complete && img.naturalWidth) ctx.drawImage(img, 0, 0, W, H);
+    objs().forEach((o, i) => {
+      if (drag && o.object_id === selected) return;  // drawn live below
+      drawBox(o.bbox_px, COLORS[i % COLORS.length], o.object_id === selected ? 3 : 2, o.object_id);
+    });
+    if (drag && drag.box) {
+      const i = objs().findIndex((o) => o.object_id === selected);
+      drawBox(drag.box, COLORS[i % COLORS.length], 3, selected);
+    }
+  }
+
+  function renderSide() {
+    const name = imageNames[cur];
+    $("imgname").textContent = name;
+    $("imgpos").textContent = "(" + (cur + 1) + " / " + imageNames.length + ")";
+    const ul = $("objlist"); ul.innerHTML = "";
+    objs().forEach((o, i) => {
+      const li = document.createElement("li");
+      li.style.borderLeftColor = COLORS[i % COLORS.length];
+      if (o.object_id === selected) li.className = "sel";
+      li.innerHTML = '<span class="box"></span><span class="id"></span><span class="label"></span>';
+      li.querySelector(".id").textContent = (i < 9 ? (i + 1) + ". " : "") + o.object_id +
+        (changed.has(o.object_id) ? "  ✎" : "");
+      li.querySelector(".box").textContent = "[" + o.bbox_px.join(", ") + "]";
+      li.querySelector(".label").textContent = o.label;
+      li.onclick = () => select(o.object_id);
+      ul.appendChild(li);
+    });
+    const ol = $("items"); ol.innerHTML = "";
+    manifest.filter((r) => r.image === name).forEach((r) => {
+      const li = document.createElement("li");
+      li.textContent = r.instruction + " [" + r.category + "] ";
+      const t = document.createElement("span"); t.className = "tgt";
+      t.textContent = "→ " + (r.target_object_id || "(absent)");
+      li.appendChild(t); ol.appendChild(li);
+    });
+    const st = $("status");
+    st.textContent = changed.size ? changed.size + " box(es) changed, not exported yet" : "no unexported changes";
+    st.className = changed.size ? "dirty" : "";
+  }
+
+  function render() { renderSide(); draw(); }
+  function select(id) { selected = id; render(); }
+  function go(delta) {
+    cur = (cur + delta + imageNames.length) % imageNames.length;
+    selected = null; drag = null; render();
+  }
+
+  function pointOf(ev) { return core.toImagePoint(ev.clientX, ev.clientY, cv.getBoundingClientRect(), W, H); }
+
+  cv.addEventListener("pointerdown", (ev) => {
+    const [x, y] = pointOf(ev);
+    drag = { x0: x, y0: y, box: null };
+    try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* synthetic events have no capture */ }
+  });
+  cv.addEventListener("pointermove", (ev) => {
+    if (!drag || !selected) return;
+    const [x, y] = pointOf(ev);
+    drag.box = core.dragToBox(drag.x0, drag.y0, x, y, W, H);
+    draw();
+  });
+  cv.addEventListener("pointerup", (ev) => {
+    if (!drag) return;
+    const [x, y] = pointOf(ev);
+    const box = selected ? core.dragToBox(drag.x0, drag.y0, x, y, W, H) : null;
+    drag = null;
+    if (box) {
+      objects = core.setBox(objects, imageNames[cur], selected, box);
+      changed.add(selected);
+      render();
+      return;
+    }
+    // A click, not a drag: select the smallest box under the pointer.
+    const hits = objs().filter((o) => x >= o.bbox_px[0] && x <= o.bbox_px[2] && y >= o.bbox_px[1] && y <= o.bbox_px[3])
+      .sort((a, b) => (a.bbox_px[2] - a.bbox_px[0]) * (a.bbox_px[3] - a.bbox_px[1]) -
+                      (b.bbox_px[2] - b.bbox_px[0]) * (b.bbox_px[3] - b.bbox_px[1]));
+    if (hits.length) select(hits[0].object_id); else draw();
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "ArrowRight") go(1);
+    else if (ev.key === "ArrowLeft") go(-1);
+    else if (ev.key === "Escape") { drag = null; draw(); }
+    else if (/^[1-9]$/.test(ev.key)) {
+      const o = objs()[Number(ev.key) - 1];
+      if (o) select(o.object_id);
+    }
+  });
+
+  $("prev").onclick = () => go(-1);
+  $("next").onclick = () => go(1);
+  $("export").onclick = () => {
+    const blob = new Blob([core.formatObjects(objects)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "objects.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    changed.clear(); renderSide();
+  };
+  window.addEventListener("beforeunload", (ev) => {
+    if (changed.size) { ev.preventDefault(); ev.returnValue = ""; }
+  });
+
+  render();
+
+  // ?selftest: drag a box for the first object (on the first image that has one) through the real
+  // pointer handlers and print the export.
+  // Used by the D2 check: msedge --headless --dump-dom "file:///.../annotate.html?selftest"
+  if (/[?&]selftest\b/.test(location.search)) {
+    go(imageNames.findIndex((n) => objects.images[n].length > 0) - cur);
+    const target = objs()[0].object_id;
+    select(target);
+    const rect = cv.getBoundingClientRect();
+    const at = (x, y) => ({ clientX: rect.left + x * rect.width / W, clientY: rect.top + y * rect.height / H,
+                            pointerId: 1, bubbles: true });
+    cv.dispatchEvent(new PointerEvent("pointerdown", at(300, 200)));
+    cv.dispatchEvent(new PointerEvent("pointermove", at(200, 150)));
+    cv.dispatchEvent(new PointerEvent("pointerup", at(100, 100)));
+    const got = objs().find((o) => o.object_id === target).bbox_px.join(",");
+    const out = $("selftest-out");
+    out.dataset.result = got === "100,100,300,200" ? "PASS" : "FAIL got " + got;
+    out.dataset.target = target;
+    out.textContent = core.formatObjects(objects);
+  }
+})();
+</script>
+</body>
+</html>

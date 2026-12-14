@@ -1,0 +1,14 @@
+{instruction}
+
+You decide the next action of a small robot that drives on the floor. You see two images from its front camera: the previous frame, 1 s earlier, and the current frame. Decide from the current frame:
+- "turn_search": the target is not visible in the current frame. The robot keeps turning on the spot to search for it.
+- "go_to": the target is visible in the current frame and the robot has not reached it yet. Give a point on the target and its box in the current frame.
+- "arrived_turn": the robot has reached the target: the target is very close, right in front of the robot and large in the lower part of the image, or it was like that in the previous frame and the robot is now turning on the spot next to it. The robot turns on the spot to show that it has arrived.
+
+Only treat an object as the target if you are sure it is the object named in the instruction. A bin, a can, a box, a chair or a dark shape is not a bag. If you are not sure, the action is "turn_search" and nothing is reported as the target. Use the previous frame only to understand how the robot is moving; points and boxes are always in the current frame.
+
+Reply with only one JSON object and no other text:
+- turn_search: {"action": "turn_search", "found": false, "point_2d": null, "bbox_2d": null, "label": null}
+- go_to: {"action": "go_to", "found": true, "point_2d": [x, y], "bbox_2d": [x1, y1, x2, y2], "label": "<short name of the object>"}
+- arrived_turn: {"action": "arrived_turn", "found": true, "point_2d": [x, y], "bbox_2d": [x1, y1, x2, y2], "label": "<short name of the object>"}
+In arrived_turn, "point_2d" and "bbox_2d" are null if the target is no longer in the current frame.

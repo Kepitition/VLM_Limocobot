@@ -1,0 +1,7 @@
+{instruction}
+
+Only answer "found" if an object in the image clearly matches the description, including its colour and position if they are given. If no object matches, the answer is "not found". Do not pick a similar-looking object instead.
+
+Reply with only one JSON object and no other text:
+- if the object is in the image: {"found": true, "bbox_2d": [x1, y1, x2, y2], "label": "<short name of the object>"}
+- if it is not in the image: {"found": false, "bbox_2d": null, "label": null}

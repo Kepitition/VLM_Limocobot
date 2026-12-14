@@ -1,0 +1,8 @@
+{
+  "source": "drive_test_video_06 /tf (first message of each pair; constant over both bags), rosbags 0.11.10",
+  "base_link->camera_link (from /tf_static)": {"t": [0.18, 0.0, 0.18], "q_xyzw": [0.0, 0.0, 0.0, 1.0]},
+  "chain": [
+    {"parent": "camera_link", "child": "camera_color_frame", "t": [-0.0005, 0.0301, 0.0], "q_xyzw": [0.0013, -0.0, -0.0059, 1.0]},
+    {"parent": "camera_color_frame", "child": "camera_color_optical_frame", "t": [0.0, -0.0, -0.0], "q_xyzw": [-0.5, 0.5, -0.5, 0.5]}
+  ]
+}

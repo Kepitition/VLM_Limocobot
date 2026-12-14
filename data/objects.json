@@ -1,0 +1,54 @@
+{
+  "schema": "objects/v1",
+  "image_size": [640, 480],
+  "images": {
+    "img_005.jpg": [
+      {"object_id": "img_005_phone", "label": "black smartphone lying on the floor", "bbox_px": [263, 325, 352, 362]},
+      {"object_id": "img_005_black_bag", "label": "long black zipped bag lying on the floor, right side", "bbox_px": [498, 289, 628, 340]},
+      {"object_id": "img_005_bottle", "label": "clear plastic water bottle with green cap, on the floor in front of the cart", "bbox_px": [246, 216, 274, 297]},
+      {"object_id": "img_005_cart", "label": "metal service cart with cardboard boxes, on wheels", "bbox_px": [104, 42, 346, 276]},
+      {"object_id": "img_005_sled_chair", "label": "black chair with thin metal legs, next to the glass door", "bbox_px": [330, 105, 403, 247]},
+      {"object_id": "img_005_office_chair", "label": "black office chair on wheels, far right", "bbox_px": [569, 130, 640, 248]},
+      {"object_id": "img_005_trash_bin", "label": "black trash bin", "bbox_px": [478, 170, 549, 246]},
+      {"object_id": "img_005_monitor_left", "label": "computer monitor seen from the side, left one on the desk", "bbox_px": [536, 63, 568, 130]},
+      {"object_id": "img_005_monitor_right", "label": "black computer monitor, right one on the desk", "bbox_px": [588, 72, 640, 118]}
+    ],
+    "img_010.jpg": [
+      {"object_id": "img_010_phone", "label": "black smartphone lying on the floor, close to the robot", "bbox_px": [347, 370, 492, 449]},
+      {"object_id": "img_010_bottle", "label": "clear plastic water bottle with green cap, on the floor in front of the cart", "bbox_px": [324, 214, 358, 313]},
+      {"object_id": "img_010_cart", "label": "metal service cart with cardboard boxes, on wheels", "bbox_px": [175, 5, 438, 280]},
+      {"object_id": "img_010_box_upper", "label": "upper cardboard box of the stack on the cart", "bbox_px": [282, 50, 373, 118]},
+      {"object_id": "img_010_box_lower", "label": "lower cardboard box of the stack on the cart, AGILE X label", "bbox_px": [234, 117, 406, 166]},
+      {"object_id": "img_010_chair", "label": "black chair with thin metal legs, behind the cart", "bbox_px": [430, 85, 506, 263]},
+      {"object_id": "img_010_trash_bin", "label": "black trash bin, cut off at the right edge", "bbox_px": [588, 162, 640, 247]}
+    ],
+    "img_014.jpg": [
+      {"object_id": "img_014_phone", "label": "black smartphone lying on the floor, close to the robot", "bbox_px": [164, 387, 321, 480]},
+      {"object_id": "img_014_black_bag", "label": "long black zipped bag on the floor, cut off at the right edge", "bbox_px": [508, 309, 640, 379]},
+      {"object_id": "img_014_bottle", "label": "clear plastic water bottle with green cap, on the floor", "bbox_px": [156, 214, 196, 323]},
+      {"object_id": "img_014_cart", "label": "metal service cart, cut off at the left edge", "bbox_px": [0, 0, 285, 283]},
+      {"object_id": "img_014_sled_chair", "label": "black chair with thin metal legs, behind the cart", "bbox_px": [232, 90, 350, 262]},
+      {"object_id": "img_014_office_chair", "label": "black office chair on wheels, at the desk", "bbox_px": [513, 105, 630, 247]},
+      {"object_id": "img_014_trash_bin", "label": "black trash bin next to the desk", "bbox_px": [422, 170, 487, 245]},
+      {"object_id": "img_014_monitor_left", "label": "computer monitor seen from the side, left one on the desk", "bbox_px": [479, 56, 511, 119]},
+      {"object_id": "img_014_monitor_right", "label": "black computer monitor, right one on the desk", "bbox_px": [528, 68, 590, 116]}
+    ],
+    "img_018.jpg": [
+      {"object_id": "img_018_black_bag", "label": "long black zipped bag lying on the floor in front of the robot", "bbox_px": [226, 342, 461, 441]},
+      {"object_id": "img_018_clock", "label": "round white wall clock standing on the floor against the desk", "bbox_px": [366, 176, 418, 242]},
+      {"object_id": "img_018_ladder", "label": "white stepladder", "bbox_px": [436, 128, 537, 242]},
+      {"object_id": "img_018_trash_bin", "label": "black trash bin next to the glass door", "bbox_px": [194, 167, 264, 247]},
+      {"object_id": "img_018_sled_chair", "label": "black chair with thin metal legs, at the left edge", "bbox_px": [0, 62, 90, 273]},
+      {"object_id": "img_018_office_chair", "label": "black office chair on wheels, at the desk", "bbox_px": [286, 115, 393, 245]},
+      {"object_id": "img_018_monitor_left", "label": "computer monitor seen from the side, left one on the desk", "bbox_px": [253, 55, 285, 146]},
+      {"object_id": "img_018_monitor_right", "label": "black computer monitor, right one on the desk", "bbox_px": [300, 74, 350, 121]},
+      {"object_id": "img_018_pc_tower", "label": "black PC tower on the desk", "bbox_px": [340, 99, 389, 166]}
+    ],
+    "img_025.jpg": [
+      {"object_id": "img_025_bottle", "label": "clear plastic water bottle with green cap, close to the robot", "bbox_px": [195, 202, 285, 478]},
+      {"object_id": "img_025_cart", "label": "metal service cart with cardboard boxes, on wheels", "bbox_px": [180, 0, 600, 333]},
+      {"object_id": "img_025_box_upper", "label": "upper cardboard box on the cart, cut off at the top", "bbox_px": [322, 0, 471, 52]},
+      {"object_id": "img_025_box_lower", "label": "lower, larger cardboard box on the cart, AGILE X label", "bbox_px": [262, 24, 531, 133]}
+    ]
+  }
+}

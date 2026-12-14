@@ -1,0 +1,1 @@
+{"name": "robot_test_action_2026-12-09", "prompt": "prompts/master_action_phase_v1.txt", "models": "configs/models.json", "method": "auto", "answer_format": "master", "actions": "configs/actions.json", "reach_m": 0.3, "default_center_ahead_m": 0.8}

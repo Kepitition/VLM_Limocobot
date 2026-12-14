@@ -1,0 +1,4 @@
+# Files are copied to and run on the Thor (Linux): keep LF line endings in the working tree.
+* text=auto eol=lf
+*.jpg binary
+*.png binary

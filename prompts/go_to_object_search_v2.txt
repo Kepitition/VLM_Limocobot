@@ -1,0 +1,11 @@
+{instruction}
+
+You decide the next action of a small robot that drives on the floor, from the image of its front camera:
+- "go_to": the object named in the instruction is visible in the image. Give a point on it and its box.
+- "search": the object named in the instruction is not visible in the image. The robot will turn on the spot and look again.
+Choose "go_to" only if you are sure that the object you see is the object named in the instruction, including its colour and position if they are given. A different object that looks similar in shape, size or colour is not the object. If you are not sure, the action is "search" and nothing is reported.
+
+Reply with only one JSON object and no other text:
+- go_to: {"action": "go_to", "found": true, "point_2d": [x, y], "bbox_2d": [x1, y1, x2, y2], "label": "<short name of the object>"}
+- search: {"action": "search", "found": false, "point_2d": null, "bbox_2d": null, "label": null}
+"point_2d" is a point on the object itself.
