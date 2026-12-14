@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Limo VLM panel</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 16px; background: #f4f5f7; color: #1d2330; }
+  .bar { display: flex; gap: 8px; margin-bottom: 10px; }
+  #instr { flex: 1; font-size: 18px; padding: 8px 10px; border: 1px solid #b8bfcc; border-radius: 6px; }
+  button { font-size: 17px; padding: 8px 18px; border-radius: 6px; border: 0; cursor: pointer; }
+  #send { background: #2f5fd0; color: #fff; }
+  #drive { background: #1f8a4c; color: #fff; font-weight: 600; width: 32%; }
+  #turn { background: #b86e00; color: #fff; font-weight: 600; width: 32%; }
+  #stop { background: #c62828; color: #fff; font-weight: 600; width: 32%; }
+  .autobox { font-size: 15px; font-weight: 600; padding: 2px 10px; border-radius: 10px; background: #dde3ee;
+             cursor: pointer; user-select: none; }
+  .autobox.on { background: #ffd54f; }
+  .note { font-size: 14px; color: #1d2330; background: #eef2fb; border-radius: 6px; padding: 4px 8px; margin: 6px 0; }
+  .note:empty { display: none; }
+  .banner { font-size: 17px; font-weight: 700; border-radius: 6px; padding: 8px 10px; margin: 8px 0; }
+  .banner:empty { display: none; }
+  .banner.done { background: #d3f0dc; color: #145c32; }
+  .banner.unsupported { background: #c62828; color: #fff; }
+  .banner.over { background: #e4e7ee; color: #1d2330; }
+  .phase { font-weight: 700; padding: 1px 8px; border-radius: 8px; }
+  .phase.approach { background: #dbe6ff; } .phase.arrived { background: #ffe3b3; }
+  button:disabled { background: #b9bec8; cursor: not-allowed; }
+  .status { font-size: 14px; margin-bottom: 10px; display: flex; gap: 18px; flex-wrap: wrap; }
+  .pill { padding: 2px 8px; border-radius: 10px; background: #dde3ee; }
+  .ok { background: #d3f0dc; } .bad { background: #f7d6d6; } .busy { background: #fbe9c4; }
+  .main { display: flex; gap: 16px; align-items: flex-start; }
+  .imgbox { position: relative; width: 640px; height: 480px; background: #222; flex: none; }
+  .imgbox img, .imgbox svg { position: absolute; left: 0; top: 0; width: 640px; height: 480px; }
+  .side { flex: 1; min-width: 260px; background: #fff; border-radius: 8px; padding: 12px 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  td { padding: 3px 4px; } td:first-child { color: #5a6273; width: 40%; }
+  .why { font-size: 13px; color: #8a4b00; min-height: 18px; margin: 6px 0; }
+  .hist { font-size: 13px; color: #444; margin-top: 12px; }
+  details { margin-top: 8px; font-size: 12px; } pre { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <input id="instr" placeholder="Type any instruction, e.g. Go to the water bottle." autofocus>
+  <button id="send">Send</button>
+</div>
+<div class="status">
+  <span>Robot: <span id="robot" class="pill">?</span></span>
+  <span>Last robot status: <span id="rstatus" class="pill">-</span></span>
+  <span>VLM: <span id="vlm" class="pill">?</span></span>
+  <span>Version: <span id="version" class="pill">?</span></span>
+  <span id="motionsbox" style="display:none">Motions: <span id="motions" class="pill">-</span></span>
+  <label class="autobox" id="autolbl"><input type="checkbox" id="auto"> Auto (Drive / Turn without pressing)</label>
+</div>
+<div class="main">
+  <div class="imgbox">
+    <img id="img" alt="">
+    <svg id="ov" viewBox="0 0 640 480"></svg>
+  </div>
+  <div class="side">
+    <div id="title"><b>No instruction yet</b></div>
+    <table>
+      <tr><td>stage</td><td id="stage">-</td></tr>
+      <tr><td>phase</td><td id="phase">-</td></tr>
+      <tr><td>action</td><td id="action">-</td></tr>
+      <tr><td>motion (model's word)</td><td id="motion">-</td></tr>
+      <tr><td>approach steps</td><td id="steps">-</td></tr>
+      <tr><td>search turns</td><td id="turns">-</td></tr>
+      <tr><td>label</td><td id="label">-</td></tr>
+      <tr><td>point (px)</td><td id="point">-</td></tr>
+      <tr><td>centre (base_link)</td><td id="center">-</td></tr>
+      <tr><td>found</td><td id="found">-</td></tr>
+      <tr><td>depth</td><td id="depth">-</td></tr>
+      <tr><td>distance</td><td id="dist">-</td></tr>
+      <tr><td>goal x / y</td><td id="xy">-</td></tr>
+      <tr><td>goal yaw</td><td id="yaw">-</td></tr>
+      <tr><td>VLM time</td><td id="lat">-</td></tr>
+    </table>
+    <div class="banner" id="banner"></div>
+    <div class="note" id="note"></div>
+    <div class="why" id="why"></div>
+    <div><button id="drive" disabled>Drive</button> <button id="turn" disabled>Turn 30° left</button>
+         <button id="stop">Stop</button></div>
+    <details><summary>model answer</summary><pre id="raw"></pre></details>
+    <div class="hist" id="hist"></div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let cur = null, imgFor = null;
+
+async function post(path, body) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"},
+                               body: JSON.stringify(body || {})});
+  return [r.status, await r.json()];
+}
+async function send() {
+  const t = $("instr").value.trim();
+  if (!t) return;
+  const [code, js] = await post("/api/instruct", {instruction: t});
+  if (code !== 200) alert(js.reason || js.error);
+}
+$("send").onclick = send;
+$("instr").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+$("drive").onclick = async () => {
+  if (!cur) return;
+  const [code, js] = await post("/api/drive", {req_id: cur.req_id});
+  if (code !== 200) alert("Not sent: " + js.reason);
+};
+$("turn").onclick = async () => {
+  if (!cur) return;
+  const [code, js] = await post("/api/turn", {req_id: cur.req_id});
+  if (code !== 200) alert("Not sent: " + js.reason);
+};
+$("stop").onclick = () => post("/api/stop");       // always enabled: also turns Auto off
+$("auto").onchange = async e => { await post("/api/auto", {on: e.target.checked}); };
+
+function setPill(el, text, cls) { el.textContent = text; el.className = "pill " + (cls || ""); }
+const f2 = v => (v === null || v === undefined) ? "-" : Number(v).toFixed(2);
+
+function overlay(res) {
+  const ov = $("ov"); ov.innerHTML = "";
+  if (!res || !res.point_px) return;                  // new version: no bbox, only the point (on the floor)
+  const ns = "http://www.w3.org/2000/svg";
+  if (res.bbox_px) {
+    const [x1, y1, x2, y2] = res.bbox_px, r = document.createElementNS(ns, "rect");
+    Object.entries({x: x1, y: y1, width: x2 - x1, height: y2 - y1, fill: "none", stroke: "#22e06a",
+                    "stroke-width": 3}).forEach(([k, v]) => r.setAttribute(k, v));
+    ov.appendChild(r);
+  }
+  if (res.point_px) {
+    const c = document.createElementNS(ns, "circle");
+    Object.entries({cx: res.point_px[0], cy: res.point_px[1], r: 7, fill: "#ff2d2d", stroke: "#fff",
+                    "stroke-width": 2}).forEach(([k, v]) => c.setAttribute(k, v));
+    ov.appendChild(c);
+  }
+  const line = document.createElementNS(ns, "line");   // no depth below this row
+  Object.entries({x1: 0, y1: 400, x2: 640, y2: 400, stroke: "#ffffff66", "stroke-dasharray": "6 6"})
+    .forEach(([k, v]) => line.setAttribute(k, v));
+  ov.appendChild(line);
+}
+
+async function tick() {
+  let s;
+  try { s = await (await fetch("/api/state")).json(); }
+  catch (e) { setPill($("robot"), "server unreachable", "bad"); return; }
+  const rb = s.robot;
+  setPill($("robot"), rb.connected ? "connected" : "not connected", rb.connected ? "ok" : "bad");
+  if (rb.status) {
+    const st = rb.status.state, cls = {arrived: "ok", driving: "busy", capturing: "busy", sent: "ok",
+      refused: "bad", failed: "bad", capture_failed: "bad", stopped: "busy", turning: "busy", turned: "ok",
+      moving: "busy", motion_done: "ok"}[st] || "";
+    setPill($("rstatus"), st + (rb.status.detail ? " · " + rb.status.detail : ""), cls);
+  }
+  setPill($("vlm"), s.vlm, s.vlm === "ready" ? "ok" : (s.vlm === "loading" ? "busy" : "bad"));
+  setPill($("version"), s.version || "?", "");
+  $("motionsbox").style.display = s.master ? "" : "none";
+  $("motions").textContent = (s.motions || []).join(", ");
+  $("auto").checked = !!s.auto;
+  $("autolbl").className = "autobox" + (s.auto ? " on" : "");
+  cur = s.current;
+  if (cur) {
+    $("title").innerHTML = "<b>" + cur.req_id + "</b> “" + cur.instruction.replace(/</g, "&lt;") + "”";
+    let stage = cur.stage;
+    if (cur.stage === "running_vlm" && cur.vlm_running_s !== null) stage += " (" + cur.vlm_running_s + " s)";
+    if (cur.error) stage += " · " + cur.error;
+    $("stage").textContent = stage;
+    if (cur.has_frame && imgFor !== cur.req_id) { $("img").src = "/api/frame/" + cur.req_id + "/rgb.png"; imgFor = cur.req_id; }
+    if (!cur.has_frame && imgFor !== null) { $("img").removeAttribute("src"); imgFor = null; }
+    const r = cur.result;
+    const act = cur.action, actText = {go_to: "go_to (drive)", search: "search (turn and look again)",
+      none: "none (don't move, ask again)", reached: "reached (next: arrived frame)",
+      do_motion: "do_motion", done: "done (no motion asked for)", unsupported: "UNSUPPORTED (not moving)"}[act];
+    $("action").textContent = act ? actText : "-";
+    $("action").style.color = {go_to: "#1f8a4c", search: "#b86e00", none: "#c62828", reached: "#1f8a4c",
+      do_motion: "#2f5fd0", done: "#145c32", unsupported: "#c62828"}[act] || "";
+    $("action").style.fontWeight = act === "unsupported" ? "800" : "";
+    $("phase").innerHTML = s.master ? '<span class="phase ' + cur.phase + '">' + cur.phase + "</span>" : "-";
+    $("motion").textContent = r && r.motion !== undefined
+      ? (r.motion || "-") + (r.motion_raw != null && r.motion_raw !== r.motion ? " (“" + r.motion_raw + "”)" : "") +
+        (cur.phase === "approach" && r.motion ? " · display only" : "")
+      : "-";
+    $("motion").style.color = r && r.motion === "unsupported" ? "#c62828" : "";
+    $("steps").textContent = s.master ? cur.steps + " / " + cur.max_steps + " drives" : "-";
+    $("point").textContent = r && r.point_px ? r.point_px.map(v => Math.round(v)).join(", ") : "-";
+    $("center").textContent = r && r.center ? f2(r.center[0]) + " m / " + f2(r.center[1]) + " m (" +
+      r.center_source + ")" + (r.center_vlm ? " · model: " + f2(r.center_vlm[0]) + " / " + f2(r.center_vlm[1]) +
+      " (" + r.center_source_vlm + ")" : "") : "-";
+    const unsup = act === "unsupported";
+    $("banner").textContent = unsup ? "UNSUPPORTED motion: " + (r.motion_raw || "?") + ". Not moving, task ended."
+      : (cur.task_over ? (cur.note || "task over") : "");
+    $("banner").className = "banner " + (unsup ? "unsupported" :
+      (cur.task_over && /^(DONE|done)/.test(cur.note || "") ? "done" : "over"));
+    $("turns").textContent = cur.turn + " / " + cur.max_turns + " (" + (cur.turn * 30) + "° turned)" +
+                             (cur.turn_pending ? " · turn " + cur.turn_pending + " running" : "");
+    $("note").textContent = cur.task_over ? "" : (cur.note || "");
+    $("label").textContent = r ? (r.label || "-") : "-";
+    $("found").textContent = r ? (r.found ? "yes" : "no") : "-";
+    $("depth").textContent = r ? (r.no_depth ? "NO depth at the point" : "ok") : "-";
+    $("dist").textContent = r && r.distance_m != null ? f2(r.distance_m) + " m" : "-";
+    $("xy").textContent = r ? f2(r.x) + " m / " + f2(r.y) + " m" : "-";
+    $("yaw").textContent = r && r.yaw != null ? (r.yaw * 180 / Math.PI).toFixed(1) + "°" : "-";
+    $("lat").textContent = r && r.latency_s != null ? f2(r.latency_s) + " s" : "-";
+    $("raw").textContent = cur.raw_text || "";
+    $("drive").disabled = !cur.drivable;
+    $("drive").textContent = cur.step_label || "Drive";
+    $("turn").disabled = !cur.turnable;
+    $("why").textContent = cur.drivable || cur.turnable ? "" :
+                           (act === "search" ? cur.why_no_turn : cur.why_not);
+    overlay(r);
+  }
+  $("hist").innerHTML = "<b>Recent</b><br>" + s.history.map(h =>
+    h.req_id + " · " + h.instruction.replace(/</g, "&lt;") + " · " + h.stage +
+    (s.master ? " · " + h.phase : "") + (h.action ? " · " + h.action : "") +
+    (h.motion && h.action === "do_motion" ? " " + h.motion : "") +
+    (h.steps ? " · step " + h.steps : "") + (h.turn ? " · turn " + h.turn : "") +
+    (h.label ? " · " + String(h.label).replace(/</g, "&lt;") : "")).join("<br>");
+}
+setInterval(tick, 500); tick();
+</script>
+</body>
+</html>

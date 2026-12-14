@@ -19,6 +19,7 @@ The model runs on an NVIDIA Jetson AGX Thor. The robot stops, sends one frame, g
 | `eval/` | Scoring of recorded runs |
 | `tools/` | Keyframe extraction from rosbags, annotation page, visualization (`VIZ.md`) |
 | `deploy/` | Frozen versions used on the robot, each with its inputs and outputs in `CONTRACT.md` |
+| `limo_vlm_bridge/` | Robot side: ROS 2 node that sends frames and drives Nav2 goals, the server on the Thor, and the operator panel |
 | `docker/` | Image definition and run script for the Thor |
 | `reports/eval/` | Scores of the still-image test, with example images |
 | `tests/` | Unit tests |
@@ -50,4 +51,4 @@ Run the unit tests with `python3 -m pytest` (needs `numpy` and `pillow`; two tes
 - `data/bags_v2/`: labels and instructions for 93 keyframes from two recorded drives to a bag.
 - `data/action_v3/`: labels and instructions for 62 keyframes from a drive to a red box, with a motion to do on arrival.
 
-The keyframe images of `bags_v2` and `action_v3` are not included, because people are visible in them.
+People in the keyframe images of `bags_v2` and `action_v3` are blurred. The reported results were measured on the original, unblurred images, so a new run on these files can differ slightly. The depth images are not included.
